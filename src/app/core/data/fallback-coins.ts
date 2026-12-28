@@ -1,0 +1,388 @@
+import { CoinCategory, CoinMarket, GlobalMarketData, OhlcPoint } from '../models/crypto.models';
+
+export const FALLBACK_GLOBAL_DATA: GlobalMarketData = {
+  totalMarketCapUsd: 3_180_000_000_000,
+  totalVolume24hUsd: 118_400_000_000,
+  btcDominance: 56.4,
+  marketCapChange24hPct: 2.18,
+  activeCryptocurrencies: 14820,
+};
+
+const SEED_COINS: Array<Omit<CoinMarket, 'sparkline_in_7d'>> = [
+  {
+    id: 'bitcoin',
+    symbol: 'btc',
+    name: 'Bitcoin',
+    image: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png',
+    current_price: 94250.0,
+    market_cap: 1_865_000_000_000,
+    market_cap_rank: 1,
+    total_volume: 42_500_000_000,
+    high_24h: 95400,
+    low_24h: 92100,
+    price_change_percentage_24h: 2.34,
+    price_change_percentage_7d_in_currency: 6.12,
+    circulating_supply: 19_790_000,
+    category: 'layer1',
+  },
+  {
+    id: 'ethereum',
+    symbol: 'eth',
+    name: 'Ethereum',
+    image: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png',
+    current_price: 3380.5,
+    market_cap: 407_000_000_000,
+    market_cap_rank: 2,
+    total_volume: 19_800_000_000,
+    high_24h: 3440,
+    low_24h: 3290,
+    price_change_percentage_24h: 1.85,
+    price_change_percentage_7d_in_currency: 4.7,
+    circulating_supply: 120_400_000,
+    category: 'layer1',
+  },
+  {
+    id: 'solana',
+    symbol: 'sol',
+    name: 'Solana',
+    image: 'https://assets.coingecko.com/coins/images/4128/small/solana.png',
+    current_price: 192.4,
+    market_cap: 92_100_000_000,
+    market_cap_rank: 4,
+    total_volume: 5_400_000_000,
+    high_24h: 198.0,
+    low_24h: 184.2,
+    price_change_percentage_24h: 4.12,
+    price_change_percentage_7d_in_currency: 11.4,
+    circulating_supply: 478_000_000,
+    category: 'layer1',
+  },
+  {
+    id: 'binancecoin',
+    symbol: 'bnb',
+    name: 'BNB',
+    image: 'https://assets.coingecko.com/coins/images/825/small/bnb-icon2_2x.png',
+    current_price: 688.2,
+    market_cap: 99_100_000_000,
+    market_cap_rank: 3,
+    total_volume: 2_100_000_000,
+    high_24h: 695.0,
+    low_24h: 672.0,
+    price_change_percentage_24h: 1.15,
+    price_change_percentage_7d_in_currency: 3.2,
+    circulating_supply: 144_000_000,
+    category: 'layer1',
+  },
+  {
+    id: 'ripple',
+    symbol: 'xrp',
+    name: 'XRP',
+    image: 'https://assets.coingecko.com/coins/images/44/small/xrp-symbol-white-128.png',
+    current_price: 2.18,
+    market_cap: 124_500_000_000,
+    market_cap_rank: 5,
+    total_volume: 6_900_000_000,
+    high_24h: 2.26,
+    low_24h: 2.09,
+    price_change_percentage_24h: -1.42,
+    price_change_percentage_7d_in_currency: 8.5,
+    circulating_supply: 57_100_000_000,
+    category: 'layer1',
+  },
+  {
+    id: 'dogecoin',
+    symbol: 'doge',
+    name: 'Dogecoin',
+    image: 'https://assets.coingecko.com/coins/images/5/small/dogecoin.png',
+    current_price: 0.324,
+    market_cap: 47_600_000_000,
+    market_cap_rank: 6,
+    total_volume: 3_150_000_000,
+    high_24h: 0.338,
+    low_24h: 0.31,
+    price_change_percentage_24h: 3.84,
+    price_change_percentage_7d_in_currency: 9.1,
+    circulating_supply: 147_000_000_000,
+    category: 'meme',
+  },
+  {
+    id: 'cardano',
+    symbol: 'ada',
+    name: 'Cardano',
+    image: 'https://assets.coingecko.com/coins/images/975/small/cardano.png',
+    current_price: 0.892,
+    market_cap: 31_300_000_000,
+    market_cap_rank: 7,
+    total_volume: 1_120_000_000,
+    high_24h: 0.915,
+    low_24h: 0.865,
+    price_change_percentage_24h: -0.78,
+    price_change_percentage_7d_in_currency: 2.4,
+    circulating_supply: 35_100_000_000,
+    category: 'layer1',
+  },
+  {
+    id: 'avalanche-2',
+    symbol: 'avax',
+    name: 'Avalanche',
+    image: 'https://assets.coingecko.com/coins/images/12559/small/Avalanche_Circle_RedWhite_Trans.png',
+    current_price: 37.45,
+    market_cap: 15_300_000_000,
+    market_cap_rank: 8,
+    total_volume: 740_000_000,
+    high_24h: 38.9,
+    low_24h: 35.8,
+    price_change_percentage_24h: 2.95,
+    price_change_percentage_7d_in_currency: 7.3,
+    circulating_supply: 409_000_000,
+    category: 'layer1',
+  },
+  {
+    id: 'chainlink',
+    symbol: 'link',
+    name: 'Chainlink',
+    image: 'https://assets.coingecko.com/coins/images/877/small/chainlink-new-logo.png',
+    current_price: 22.8,
+    market_cap: 14_300_000_000,
+    market_cap_rank: 9,
+    total_volume: 890_000_000,
+    high_24h: 23.6,
+    low_24h: 21.7,
+    price_change_percentage_24h: 5.18,
+    price_change_percentage_7d_in_currency: 14.2,
+    circulating_supply: 626_800_000,
+    category: 'defi',
+  },
+  {
+    id: 'sui',
+    symbol: 'sui',
+    name: 'Sui',
+    image: 'https://assets.coingecko.com/coins/images/26375/small/sui_asset.jpeg',
+    current_price: 4.18,
+    market_cap: 12_200_000_000,
+    market_cap_rank: 10,
+    total_volume: 1_450_000_000,
+    high_24h: 4.35,
+    low_24h: 3.92,
+    price_change_percentage_24h: 6.42,
+    price_change_percentage_7d_in_currency: 18.6,
+    circulating_supply: 2_920_000_000,
+    category: 'layer1',
+  },
+  {
+    id: 'polkadot',
+    symbol: 'dot',
+    name: 'Polkadot',
+    image: 'https://assets.coingecko.com/coins/images/12171/small/polkadot.png',
+    current_price: 7.12,
+    market_cap: 10_800_000_000,
+    market_cap_rank: 11,
+    total_volume: 420_000_000,
+    high_24h: 7.35,
+    low_24h: 6.89,
+    price_change_percentage_24h: -2.14,
+    price_change_percentage_7d_in_currency: -1.3,
+    circulating_supply: 1_520_000_000,
+    category: 'layer1',
+  },
+  {
+    id: 'uniswap',
+    symbol: 'uni',
+    name: 'Uniswap',
+    image: 'https://assets.coingecko.com/coins/images/12504/small/uni.jpg',
+    current_price: 13.65,
+    market_cap: 8_200_000_000,
+    market_cap_rank: 12,
+    total_volume: 510_000_000,
+    high_24h: 14.1,
+    low_24h: 13.1,
+    price_change_percentage_24h: 3.1,
+    price_change_percentage_7d_in_currency: 5.8,
+    circulating_supply: 600_400_000,
+    category: 'defi',
+  },
+  {
+    id: 'litecoin',
+    symbol: 'ltc',
+    name: 'Litecoin',
+    image: 'https://assets.coingecko.com/coins/images/2/small/litecoin.png',
+    current_price: 104.5,
+    market_cap: 7_850_000_000,
+    market_cap_rank: 13,
+    total_volume: 610_000_000,
+    high_24h: 107.2,
+    low_24h: 101.8,
+    price_change_percentage_24h: 0.92,
+    price_change_percentage_7d_in_currency: 2.1,
+    circulating_supply: 75_300_000,
+    category: 'layer1',
+  },
+  {
+    id: 'near',
+    symbol: 'near',
+    name: 'NEAR Protocol',
+    image: 'https://assets.coingecko.com/coins/images/10365/small/near.jpg',
+    current_price: 5.24,
+    market_cap: 6_350_000_000,
+    market_cap_rank: 14,
+    total_volume: 490_000_000,
+    high_24h: 5.42,
+    low_24h: 5.01,
+    price_change_percentage_24h: 2.75,
+    price_change_percentage_7d_in_currency: 6.4,
+    circulating_supply: 1_210_000_000,
+    category: 'layer1',
+  },
+  {
+    id: 'aave',
+    symbol: 'aave',
+    name: 'Aave',
+    image: 'https://assets.coingecko.com/coins/images/12645/small/aave-token-round.png',
+    current_price: 328.4,
+    market_cap: 4_920_000_000,
+    market_cap_rank: 15,
+    total_volume: 580_000_000,
+    high_24h: 341.0,
+    low_24h: 315.2,
+    price_change_percentage_24h: 4.55,
+    price_change_percentage_7d_in_currency: 12.7,
+    circulating_supply: 15_000_000,
+    category: 'defi',
+  },
+  {
+    id: 'aptos',
+    symbol: 'apt',
+    name: 'Aptos',
+    image: 'https://assets.coingecko.com/coins/images/26455/small/aptos_round.png',
+    current_price: 9.48,
+    market_cap: 5_260_000_000,
+    market_cap_rank: 16,
+    total_volume: 340_000_000,
+    high_24h: 9.8,
+    low_24h: 9.12,
+    price_change_percentage_24h: -1.65,
+    price_change_percentage_7d_in_currency: -3.2,
+    circulating_supply: 555_000_000,
+    category: 'layer1',
+  },
+  {
+    id: 'arbitrum',
+    symbol: 'arb',
+    name: 'Arbitrum',
+    image: 'https://assets.coingecko.com/coins/images/16547/small/arb.jpg',
+    current_price: 0.785,
+    market_cap: 3_210_000_000,
+    market_cap_rank: 17,
+    total_volume: 380_000_000,
+    high_24h: 0.812,
+    low_24h: 0.755,
+    price_change_percentage_24h: 1.42,
+    price_change_percentage_7d_in_currency: 4.9,
+    circulating_supply: 4_090_000_000,
+    category: 'layer2',
+  },
+  {
+    id: 'optimism',
+    symbol: 'op',
+    name: 'Optimism',
+    image: 'https://assets.coingecko.com/coins/images/25244/small/Optimism.png',
+    current_price: 1.84,
+    market_cap: 2_480_000_000,
+    market_cap_rank: 18,
+    total_volume: 270_000_000,
+    high_24h: 1.92,
+    low_24h: 1.76,
+    price_change_percentage_24h: -2.9,
+    price_change_percentage_7d_in_currency: -4.1,
+    circulating_supply: 1_350_000_000,
+    category: 'layer2',
+  },
+  {
+    id: 'pepe',
+    symbol: 'pepe',
+    name: 'Pepe',
+    image: 'https://assets.coingecko.com/coins/images/29850/small/pepe-token.jpeg',
+    current_price: 0.0000184,
+    market_cap: 7_740_000_000,
+    market_cap_rank: 19,
+    total_volume: 1_850_000_000,
+    high_24h: 0.0000195,
+    low_24h: 0.0000171,
+    price_change_percentage_24h: 7.25,
+    price_change_percentage_7d_in_currency: 19.4,
+    circulating_supply: 420_690_000_000_000,
+    category: 'meme',
+  },
+  {
+    id: 'injective-protocol',
+    symbol: 'inj',
+    name: 'Injective',
+    image: 'https://assets.coingecko.com/coins/images/12882/small/Secondary_Symbol.png',
+    current_price: 21.35,
+    market_cap: 2_110_000_000,
+    market_cap_rank: 20,
+    total_volume: 225_000_000,
+    high_24h: 22.1,
+    low_24h: 20.4,
+    price_change_percentage_24h: 3.4,
+    price_change_percentage_7d_in_currency: 8.8,
+    circulating_supply: 98_900_000,
+    category: 'defi',
+  },
+];
+
+function buildSparkline(basePrice: number, change24h: number): number[] {
+  const points: number[] = [];
+  let cursor = basePrice / (1 + change24h / 100);
+  for (let i = 0; i < 24; i++) {
+    const wave = Math.sin(i * 0.6) * 0.008 + (change24h / 100 / 24);
+    cursor = cursor * (1 + wave);
+    points.push(Number(cursor.toPrecision(6)));
+  }
+  return points;
+}
+
+export function inferCategory(coin: Pick<CoinMarket, 'id' | 'symbol' | 'name'>): Exclude<CoinCategory, 'all' | 'gainers' | 'losers'> {
+  const s = coin.symbol.toLowerCase();
+  const id = coin.id.toLowerCase();
+  if (['doge', 'shib', 'pepe', 'wif', 'bonk', 'floki'].includes(s)) return 'meme';
+  if (['arb', 'op', 'matic', 'pol', 'strk', 'zk', 'mnt', 'imx'].includes(s)) return 'layer2';
+  if (['uni', 'aave', 'link', 'mkr', 'ldo', 'inj', 'crv', 'snx', 'pendle', 'jup', 'ena'].includes(s) || id.includes('swap')) {
+    return 'defi';
+  }
+  return 'layer1';
+}
+
+export const FALLBACK_COINS: CoinMarket[] = SEED_COINS.map((c) => ({
+  ...c,
+  sparkline_in_7d: { price: buildSparkline(c.current_price, c.price_change_percentage_24h) },
+}));
+
+export function generateSyntheticOhlc(basePrice: number, days: number): OhlcPoint[] {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const count = days <= 1 ? 48 : days <= 7 ? 84 : days <= 30 ? 90 : 120;
+  const stepSec = Math.floor((days * 86400) / count);
+  const points: OhlcPoint[] = [];
+
+  let price = basePrice * 0.92;
+  for (let i = count; i >= 0; i--) {
+    const time = nowSec - i * stepSec;
+    const drift = (basePrice - price) * 0.04;
+    const noise = (Math.sin(i * 1.37) + Math.cos(i * 0.53)) * basePrice * 0.008;
+    const open = price;
+    const close = Math.max(basePrice * 0.2, open + drift + noise);
+    const wick = Math.abs(close - open) * 0.65 + basePrice * 0.003;
+    const high = Math.max(open, close) + wick;
+    const low = Math.max(basePrice * 0.1, Math.min(open, close) - wick);
+
+    points.push({
+      time,
+      open: Number(open.toPrecision(6)),
+      high: Number(high.toPrecision(6)),
+      low: Number(low.toPrecision(6)),
+      close: Number(close.toPrecision(6)),
+    });
+    price = close;
+  }
+  return points;
+}
